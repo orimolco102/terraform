@@ -1,2 +1,2 @@
 environment = "prod"
-app-port = 5000
+app-port    = 5000

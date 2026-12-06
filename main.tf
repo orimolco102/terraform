@@ -27,3 +27,28 @@ resource "local_sensitive_file" "secret" {
   filename        = "${path.module}/output/${var.environment}/secrets/secret.txt"
   file_permission = "0600"
 }
+
+provider "kubernetes" {
+  config_path    = "/home/ori/k3s.yaml"
+  config_context = "kind-tf-labs"
+}
+
+resource "kubernetes_namespace_v1" "app" {
+  metadata {
+    name = "${var.environment}-${random_pet.project_name.id}"
+  }
+}
+
+resource "kubernetes_config_map_v1" "config_map" {
+  metadata {
+    name      = "app-config"
+    namespace = kubernetes_namespace_v1.app.metadata[0].name
+  }
+
+  data = {
+    project_name  = random_pet.project_name.id
+    environment   = var.environment
+    project_owner = var.project-owner
+    app_port      = tostring(var.app-port)
+  }
+}
